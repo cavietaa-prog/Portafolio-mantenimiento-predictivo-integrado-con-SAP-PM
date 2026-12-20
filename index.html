@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafolio de mantenimiento predictivo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--am:#f2b705;--amt:#8a6500;--carbon:#23272b;--fondo:#f3f1ec;--tarjeta:#fff;--texto:#1f2327;--suave:#5b6168;--borde:#d8d4ca;--cab:#23272b;--ok:#1f7a4d;--mal:#b3261e}
+@media(prefers-color-scheme:dark){:root{--amt:#f2b705;--fondo:#171a1d;--tarjeta:#22262a;--texto:#ecebe6;--suave:#a2a8ae;--borde:#383d42;--cab:#0f1113;--ok:#4cc38a;--mal:#ff8a80}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--fondo);color:var(--texto);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05}
+a:focus-visible,button:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:4px;overflow-x:auto;background:var(--carbon);padding:0 12px}
+nav a{color:#e9e7e0;text-decoration:none;padding:17px 13px;white-space:nowrap;font-weight:500;font-size:15px}
+nav a:hover{color:var(--am)}
+nav a.activo{color:var(--am);box-shadow:inset 0 -4px var(--am)}
+.hero{min-height:85vh;display:flex;flex-direction:column;justify-content:flex-end;padding:48px max(20px,calc((100% - 1000px)/2));color:#fff;background:linear-gradient(0deg,rgba(20,22,24,.95),rgba(20,22,24,.62)),url("img/unidad.jpeg") center/cover}
+.hero h1,.hero p{text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.hero h1{font-size:clamp(2.6rem,7.5vw,5.2rem);font-weight:700;max-width:13em;margin:0}
+.hero p{font-size:1.15rem;color:#e9e7e0;max-width:40em;margin:14px 0 0}
+.meta{align-self:flex-start;margin-top:22px;background:var(--am);color:#1f2327;font-weight:600;font-size:14px;padding:10px 16px;line-height:1.5;display:flex;align-items:center;gap:14px}
+.meta img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #1f2327;flex:none}main{max-width:1000px;margin:auto;padding:0 20px}
+section{padding:70px 0 8px}
+h2{font-size:clamp(2rem,5vw,3rem);font-weight:700;border-left:8px solid var(--am);padding-left:14px;margin:0 0 22px}
+h3{font-size:1.8rem;font-weight:700;margin:42px 0 10px}
+p{max-width:68ch}
+small{color:var(--suave)}
+figure{margin:22px 0}figure img{width:100%;display:block}figcaption{font-size:14px;color:var(--suave);margin-top:6px}
+.tarjetas{display:grid;gap:16px;margin:18px 0;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tarjetas div{background:var(--tarjeta);border:1px solid var(--borde);border-top:5px solid var(--am);padding:16px 18px}
+.tarjetas strong{display:block;font:700 1.7rem "Barlow Condensed",sans-serif;color:var(--amt);margin-bottom:4px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.filtros button{padding:9px 18px;cursor:pointer;border:2px solid var(--texto);background:var(--tarjeta);color:var(--texto);font:500 15px "IBM Plex Sans",sans-serif}
+.filtros button:hover{border-color:var(--am)}
+.filtros button.on{background:var(--texto);color:var(--tarjeta)}
+.tabla{overflow-x:auto;background:var(--tarjeta);border:1px solid var(--borde);margin:14px 0}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+.ancha table{min-width:900px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--borde);vertical-align:top}
+th{background:var(--cab);color:#fff;font-weight:600}
+tbody tr:hover{background:rgba(242,183,5,.12)}
+.npr{font-weight:700;text-align:center;font-size:1.05rem}
+tr[data-nivel="alto"] .npr{background:var(--am);color:#1f2327}
+tr[data-nivel="medio"] .npr{background:#f7dc7a;color:#1f2327}
+tr.oculta{display:none}
+.total td{font-weight:700;background:rgba(242,183,5,.18)}
+.matriz-wrap{max-width:430px;margin:18px 0}
+.matriz{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.cel{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-align:center;color:#1f2327}
+.c1{background:#e6e3da}.c2{background:#f7dc7a}.c3{background:var(--am)}
+.eq{background:var(--carbon);color:var(--am);outline:3px solid var(--texto)}
+.eje{display:flex;justify-content:space-between;font-size:13px;color:var(--suave);margin:6px 0}
+.gantt{display:grid;grid-template-columns:210px repeat(24,1fr);min-width:780px;font-size:13px}
+.gantt>div{border-bottom:1px solid var(--borde);padding:7px 4px}
+.gantt .etiqueta{grid-column:1;padding-left:10px}
+.gantt .cab{background:var(--cab);color:#fff;text-align:center;font-size:11px}
+.gantt .barra{background:var(--am);height:18px;margin:6px 0;padding:0;cursor:help}
+.gantt .barra:hover{background:var(--texto)}
+.flujo{display:grid;gap:10px;counter-reset:paso;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));margin:16px 0}
+.flujo button{counter-increment:paso;text-align:left;padding:12px;cursor:pointer;border:1px solid var(--borde);border-top:5px solid var(--am);background:var(--tarjeta);color:var(--texto);font:500 14px "IBM Plex Sans",sans-serif}
+.flujo button::before{content:counter(paso);display:block;font:700 1.8rem "Barlow Condensed",sans-serif;color:var(--amt)}
+.flujo button:hover{border-color:var(--am)}
+.flujo button.on{background:var(--texto);color:var(--tarjeta)}
+.flujo button.on::before{color:var(--am)}
+.detalle{background:var(--tarjeta);border-left:6px solid var(--am);padding:14px 18px;max-width:none;margin-top:12px}
+.barras{display:flex;align-items:flex-end;gap:10px;height:220px;background:var(--tarjeta);border:1px solid var(--borde);padding:14px 14px 0}
+.barras div{flex:1;background:var(--am);color:#1f2327;text-align:center;font-size:13px;font-weight:600;padding-top:6px;transition:height .4s}
+.barras div small{display:block;font-weight:400;color:#1f2327}
+.calc{background:var(--tarjeta);border:1px solid var(--borde);padding:22px}
+.calc label{display:block;margin-bottom:18px;font-weight:600}
+.calc input{width:100%;accent-color:var(--am)}
+.roi{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.roi div{border:1px solid var(--borde);border-top:5px solid var(--am);padding:12px;font-size:14px}
+.roi strong{display:block;font:700 2.2rem "Barlow Condensed",sans-serif}
+.neg{color:var(--mal)}.pos{color:var(--ok)}
+.ref p{padding-left:2em;text-indent:-2em;font-size:14.5px;margin:10px 0}
+footer{background:var(--carbon);color:#fff;margin-top:70px;padding:48px 20px;display:flex;gap:30px;align-items:center;flex-wrap:wrap;justify-content:center}
+footer img{width:170px;height:210px;object-fit:cover;border:4px solid var(--am)}
+footer h2{border:0;padding:0;margin:0 0 8px;color:#fff}
+footer p{margin:4px 0;color:#e9e7e0}
+.btn{display:inline-block;margin-top:12px;background:var(--am);color:#1f2327;font-weight:600;padding:12px 22px;text-decoration:none}
+.btn:hover{background:#fff}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#portada">Portada</a>
+  <a href="#intro">Introducción</a>
+  <a href="#tecnico">Desarrollo técnico</a>
+  <a href="#resultados">Resultados</a>
+  <a href="#refs">Referencias</a>
+  <a href="#especialista">Especialista</a>
+</nav>
+
+<!-- ================= PORTADA Y PRESENTACIÓN ================= -->
+<header id="portada" class="hero">
+  <h1>Mantenimiento predictivo integrado con SAP PM</h1>
+  <p>Propuesta de servicio externo para la unidad de bombeo UIA-01E.</p>
+  <p><b>Propósito:</b> mostrar cómo un plan de mantenimiento predictivo, conectado al sistema de gestión de activos, reduce las paradas no programadas de un equipo crítico y justifica su inversión.</p>
+  <span class="meta">
+  <img src="img/edgar-caviedes.png" alt="Retrato de Edgar Caviedes">
+  <span>Estudiante: Edgar Mauricio Caviedes Osorio<br>Asignatura: Gerencia de mantenimiento<br>Universidad Santo Tomás</span>
+</span>
+</header>
+
+<main>
+
+<!-- ================= INTRODUCCIÓN ================= -->
+<section id="intro">
+  <h2>Introducción</h2>
+  <p>La unidad UIA-01E es un motor diésel MaK 9M32C de 9 cilindros (4.320 a 4.500 kW a 600 rpm) que acciona una bomba multietapa de carcasa partida axialmente (Flowserve Corporation, s. f.). Es la máquina que sostiene el proceso: si se detiene, no hay flujo y no hay reserva equivalente.</p>
+  <figure>
+    <img src="img/unidades.jpeg" alt="Sala de máquinas con las unidades motor-bomba de color amarillo" loading="lazy">
+    <figcaption>Sala de máquinas donde opera la unidad.</figcaption>
+  </figure>
+  <p>Hoy se mantiene por horas de operación. Por ejemplo, el fabricante programa la revisión de los cojinetes de biela y principales a las 15.000 y 30.000 horas (Caterpillar Motoren GmbH &amp; Co. KG, 2012). Esa estrategia no ve el deterioro entre una intervención y otra. El mantenimiento predictivo mide la condición real y avisa con semanas de anticipación, cuando todavía se puede programar la parada.</p>
+  <p>Un monitoreo aislado termina ignorado. Por eso esta propuesta lo conecta con SAP PM: cada alarma se convierte en un aviso y cada aviso en una orden de trabajo, dentro de un sistema de gestión de activos alineado con la norma de referencia (International Organization for Standardization [ISO], 2014).</p>
+  <p><small>Los nombres, códigos de equipo y cifras económicas se modificaron por confidencialidad. Los datos marcados como simulados son estimaciones, no mediciones reales.</small></p>
+</section>
+
+<!-- ================= DESARROLLO TÉCNICO ================= -->
+<section id="tecnico">
+  <h2>Desarrollo técnico</h2>
+
+  <h3>Por qué este equipo es crítico</h3>
+  <div class="tarjetas">
+    <div><strong>Alto impacto</strong>Una parada detiene el proceso completo.</div>
+    <div><strong>Sin flexibilidad</strong>Opera de forma continua; solo se detiene con aviso previo.</div>
+    <div><strong>Costo alto</strong>Culatas, cojinetes y turbocompresor son repuestos caros y de entrega prolongada.</div>
+    <div><strong>Fallas repetitivas</strong>Sus mecanismos de desgaste son conocidos en motores de media velocidad.</div>
+  </div>
+  <p>La criticidad se evalúa combinando el impacto de la falla con su frecuencia, como propone la gestión del riesgo (ISO, 2018b). Con impacto máximo y frecuencia alta, el equipo cae en el cuadrante superior derecho, donde se justifica un preventivo mejorado con tecnología de condición.</p>
+  <div class="matriz-wrap">
+    <div class="eje"><span>↑ Frecuencia de falla</span><span>Datos simulados</span></div>
+    <div class="matriz" id="matriz"></div>
+    <div class="eje"><span>Impacto bajo</span><span>Impacto operacional →</span></div>
+    <p><small>Gris: riesgo bajo. Amarillo claro: riesgo medio. Amarillo: riesgo alto. El equipo UIA-01E (impacto 5, frecuencia 4) está en la zona de riesgo alto.</small></p>
+  </div>
+
+  <h3>FMEA del equipo</h3>
+  <p>El análisis de modos y efectos de falla sigue el método de la norma IEC 60812 (International Electrotechnical Commission [IEC], 2018). <small>Puntajes simulados de 1 a 10. NPR = Severidad × Ocurrencia × Detección.</small></p>
+  <div class="filtros" id="ff">
+    <button class="on" data-filtro="todos">Todos</button>
+    <button data-filtro="alto">NPR de 150 o más</button>
+    <button data-filtro="medio">NPR menor de 150</button>
+  </div>
+  <div class="tabla ancha">
+    <table id="fmea">
+      <thead><tr><th>Componente</th><th>Modo de falla</th><th>Causa</th><th>Efecto</th><th>S</th><th>O</th><th>D</th><th>NPR</th><th>Técnica predictiva</th></tr></thead>
+      <tbody>
+        <tr><td>Cojinetes de biela y bancada</td><td>Desgaste y rayado</td><td>Aceite degradado o contaminado</td><td>Parada y daño del cigüeñal</td><td class="n">9</td><td class="n">3</td><td class="n">6</td><td class="npr"></td><td>Análisis de aceite y vibración</td></tr>
+        <tr><td>Camisas y anillos</td><td>Pérdida de compresión</td><td>Combustible pesado y sobrecarga</td><td>Menor potencia y más consumo</td><td class="n">8</td><td class="n">4</td><td class="n">5</td><td class="npr"></td><td>Temperatura de escape por cilindro</td></tr>
+        <tr><td>Acople motor-bomba</td><td>Desalineación</td><td>Dilatación térmica y soporte flojo</td><td>Vibración y daño de rodamientos</td><td class="n">8</td><td class="n">4</td><td class="n">5</td><td class="npr"></td><td>Vibración y termografía</td></tr>
+        <tr><td>Turbocompresor</td><td>Ensuciamiento o falla de rodamiento</td><td>Hollín y lubricación deficiente</td><td>Baja presión del aire de carga</td><td class="n">7</td><td class="n">5</td><td class="n">4</td><td class="npr"></td><td>Vibración y presión del aire de carga</td></tr>
+        <tr><td>Sellos de la bomba</td><td>Fuga y pérdida de eficiencia</td><td>Desgaste y cavitación</td><td>Menor caudal y altura de bombeo</td><td class="n">7</td><td class="n">5</td><td class="n">4</td><td class="npr"></td><td>Ultrasonido, presión y caudal</td></tr>
+        <tr><td>Tablero eléctrico</td><td>Falso contacto</td><td>Vibración y humedad</td><td>Pérdida de control o disparo</td><td class="n">5</td><td class="n">4</td><td class="n">4</td><td class="npr"></td><td>Termografía infrarroja</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Las técnicas se combinan porque cada una detecta un mecanismo distinto: la vibración, lo mecánico; el análisis de aceite, lo tribológico; el ultrasonido, las fugas; y la termografía, lo térmico y eléctrico (ISO, 2018a). Los modos con NPR de 150 o más definen las primeras variables que se instrumentan.</p>
+
+  <h3>Cronograma de implementación</h3>
+  <p><small>24 semanas desde la aprobación. Pasa el cursor sobre una barra para ver sus semanas.</small></p>
+  <div class="tabla"><div id="gantt" class="gantt"></div></div>
+
+  <h3>Cómo se monitorea</h3>
+  <p>Los sensores fijos de vibración y temperatura envían datos al sistema SCADA con una frecuencia de muestreo de segundos. Cada variable tiene dos umbrales: alerta, que muestra un aviso en la pantalla de supervisión, y alarma, que activa una baliza y avisa al operador.</p>
+  <p>El aceite se muestrea cada 750 horas y la termografía se hace en una ronda mensual. Los datos se guardan en un historiador y cada semana se revisa la tendencia frente a la línea base de los primeros 60 días (ISO, 2018a). Una desviación sostenida de más de 15 % genera un aviso.</p>
+
+  <h3>Sistema EAM seleccionado: SAP PM</h3>
+  <p>Se elige SAP PM porque ya concentra el inventario de repuestos, los costos y la planificación de la planta. Integrar el monitoreo ahí evita mantener otro sistema y permite medir el costo real de cada falla evitada. La alternativa evaluada fue IBM Maximo, que ofrece mejor analítica nativa pero tiene un costo de migración mayor. El catálogo de modos de falla en SAP PM se alinea con la norma ISO 14224 (ISO, 2016).</p>
+
+  <h3>Flujo de integración con SAP PM</h3>
+  <p><small>Haz clic en un paso para ver qué ocurre en él.</small></p>
+  <div class="flujo" id="flujo"></div>
+  <p class="detalle" id="detalle">Selecciona un paso del flujo.</p>
+
+  <h3>Reglas que convierten una alarma en una orden de trabajo</h3>
+  <p><small>Umbrales simulados; se ajustan con la línea base real.</small></p>
+  <div class="tabla ancha">
+    <table>
+      <thead><tr><th>Condición detectada</th><th>Aviso en SAP PM</th><th>Orden generada</th><th>Plazo</th></tr></thead>
+      <tbody>
+        <tr><td>Vibración de la bomba sobre el umbral de alerta durante 10 minutos</td><td>Prioridad 3</td><td>Preventiva: inspección y revisión de alineación</td><td>2 semanas</td></tr>
+        <tr><td>Vibración sobre el umbral de alarma</td><td>Prioridad 1</td><td>Correctiva urgente</td><td>En el turno</td></tr>
+        <tr><td>Temperatura de escape de un cilindro desviada más de 15 % de la línea base durante 24 h</td><td>Prioridad 2</td><td>Preventiva: revisión de inyector, camisa y anillos</td><td>1 semana</td></tr>
+        <tr><td>Metales de desgaste en el aceite sobre el límite del laboratorio</td><td>Prioridad 2</td><td>Preventiva: inspección de cojinetes</td><td>1 semana</td></tr>
+        <tr><td>Punto caliente en el tablero eléctrico durante la ronda termográfica</td><td>Prioridad 3</td><td>Preventiva: reapriete y limpieza de conexiones</td><td>2 semanas</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Aspectos técnicos y costos de la integración</h3>
+  <div class="tabla ancha">
+    <table>
+      <thead><tr><th>Frente</th><th>Qué se hace</th><th>Costo simulado (USD)</th></tr></thead>
+      <tbody>
+        <tr><td>Sensores</td><td>Acelerómetros en motor, bomba y turbocompresor; termopares por cilindro; transmisores de presión y nivel de aceite</td><td>62.000</td></tr>
+        <tr><td>Software de análisis</td><td>Historiador, módulo de tendencias y licencias</td><td>38.000</td></tr>
+        <tr><td>Integración</td><td>Señales 4–20 mA o Modbus al PLC; OPC UA al historiador; interfaz con SAP PM; planes por condición, plantillas de aviso y de orden</td><td>45.000</td></tr>
+        <tr><td>Instalación y puesta en marcha</td><td>Montaje, calibración inicial y línea base</td><td>20.000</td></tr>
+        <tr><td>Capacitación</td><td>Operación, mantenimiento y planificación</td><td>15.000</td></tr>
+        <tr class="total"><td>Total</td><td></td><td>180.000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Después de la puesta en marcha, la calibración de sensores se hace cada año, y las alarmas y su tiempo activo se revisan cada mes, para que no se desactiven ni se vuelvan rutina.</p>
+</section>
+
+<!-- ================= RESULTADOS ================= -->
+<section id="resultados">
+  <h2>Resultados y recomendaciones</h2>
+
+  <h3>Indicadores (KPIs)</h3>
+  <p><small>Resultados estimados a 6 meses, comparados con la línea base de los 12 meses anteriores. Datos simulados.</small></p>
+  <div class="filtros gk">
+    <button class="on" data-g="todos">Todos</button>
+    <button data-g="pred">Predictivo</button>
+    <button data-g="eam">EAM</button>
+    <button data-g="oper">Operativo</button>
+  </div>
+  <div class="tabla ancha">
+    <table>
+      <thead><tr><th>Indicador</th><th>Grupo</th><th>Línea base</th><th>Meta</th><th>Qué mide</th></tr></thead>
+      <tbody id="kpis">
+        <tr data-g="oper"><td>Disponibilidad</td><td>Operativo</td><td>94,0 %</td><td>97,5 %</td><td>Horas disponibles frente a horas requeridas</td></tr>
+        <tr data-g="oper"><td>MTBF</td><td>Operativo</td><td>1.150 h</td><td>1.600 h</td><td>Tiempo medio entre fallas</td></tr>
+        <tr data-g="oper"><td>MTTR</td><td>Operativo</td><td>14 h</td><td>9 h</td><td>Tiempo medio de reparación</td></tr>
+        <tr data-g="oper"><td>Mantenimiento no planificado</td><td>Operativo</td><td>38 %</td><td>15 %</td><td>Horas correctivas sobre horas totales</td></tr>
+        <tr data-g="pred"><td>Fallas detectadas con anticipación</td><td>Predictivo</td><td>No aplica</td><td>80 %</td><td>Fallas con aviso antes de la parada</td></tr>
+        <tr data-g="pred"><td>Falsas alarmas</td><td>Predictivo</td><td>No aplica</td><td>Menos de 10 %</td><td>Calidad de los umbrales</td></tr>
+        <tr data-g="eam"><td>Avisos atendidos en menos de 4 h</td><td>EAM</td><td>No aplica</td><td>90 %</td><td>Eficacia de la integración con SAP PM</td></tr>
+        <tr data-g="eam"><td>Cumplimiento del plan de mantenimiento</td><td>EAM</td><td>82 %</td><td>95 %</td><td>Órdenes ejecutadas a tiempo</td></tr>
+        <tr data-g="eam"><td>Ejecución del presupuesto</td><td>EAM</td><td>±12 %</td><td>±5 %</td><td>Costo real frente al planificado</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Los datos se recopilan automáticamente: la disponibilidad, el MTBF y el MTTR salen de los registros de operación y de las órdenes cerradas en SAP PM; las falsas alarmas, del historial de avisos confirmados o descartados por el técnico.</p>
+
+  <h3>Escenarios</h3>
+  <p><small>Elige un escenario: cambia la disponibilidad estimada y el ahorro anual de la calculadora.</small></p>
+  <div class="filtros esc">
+    <button data-e="pes">Pesimista</button>
+    <button class="on" data-e="base">Base</button>
+    <button data-e="opt">Optimista</button>
+  </div>
+  <div class="barras" id="barras"></div>
+  <p><small>Disponibilidad estimada por mes (eje desde 92 %).</small> La mejora es gradual: en los dos primeros meses el sistema aprende la línea base y se ajustan los umbrales, por lo que puede haber falsas alarmas.</p>
+
+  <h3>Calculadora de retorno</h3>
+  <div class="calc">
+    <label>Inversión inicial: USD <output id="o-inv"></output>
+      <input type="range" id="inv" min="80000" max="300000" step="5000" value="180000">
+    </label>
+    <label>Ahorro anual esperado: USD <output id="o-aho"></output>
+      <input type="range" id="aho" min="80000" max="350000" step="5000" value="210000">
+    </label>
+    <div class="roi" id="roi"></div>
+  </div>
+
+  <h3>Esquemas si no hay presupuesto inicial</h3>
+  <div class="tarjetas">
+    <div><strong>Pago directo</strong>Se presenta el retorno a 6 meses, 1 año y 2 años.</div>
+    <div><strong>Modelo compartido</strong>El proveedor invierte y cobra un porcentaje de los ahorros medidos.</div>
+    <div><strong>Leasing</strong>Sensores y software con una cuota mensual.</div>
+  </div>
+
+  <h3>Riesgos y cómo se corrigen</h3>
+  <div class="tabla ancha">
+    <table>
+      <thead><tr><th>Dificultad esperada</th><th>Cómo se maneja</th></tr></thead>
+      <tbody>
+        <tr><td>Falsas alarmas al inicio</td><td>Medir 60 días antes de fijar umbrales definitivos y ajustarlos con cada hallazgo.</td></tr>
+        <tr><td>Alarmas desactivadas por rutina</td><td>Revisión mensual de alarmas y de su tiempo activo dentro del plan de mantenimiento.</td></tr>
+        <tr><td>Resistencia del personal</td><td>Capacitar a operación y mantenimiento en la lectura de tendencias, no solo de alarmas.</td></tr>
+        <tr><td>Sensores descalibrados o sin comunicación</td><td>Calibración anual y alarma propia de pérdida de señal.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Recomendaciones y mejora continua</h3>
+  <p>Documentar cada aviso en SAP PM con el hallazgo real, para afinar las reglas. Revisar los KPIs cada trimestre y ajustar el plan. Extender el sistema a otras unidades solo después de validar los resultados en esta.</p>
+</section>
+
+<!-- ================= REFERENCIAS ================= -->
+<section id="refs" class="ref">
+  <h2>Referencias</h2>
+  <p>Caterpillar Motoren GmbH &amp; Co. KG. (2012). <i>Instrucciones de funcionamiento del motor 9 M 32 C: Mantenimiento (A5)</i> [Manual técnico].</p>
+  <p>Flowserve Corporation. (s. f.). <i>MSD axially split multistage pump</i> [Catálogo].</p>
+  <p>International Electrotechnical Commission. (2018). <i>Failure modes and effects analysis (FMEA and FMECA)</i> (IEC 60812:2018).</p>
+  <p>International Organization for Standardization. (2014). <i>Asset management: Management systems: Requirements</i> (ISO 55001:2014).</p>
+  <p>International Organization for Standardization. (2016). <i>Petroleum, petrochemical and natural gas industries: Collection and exchange of reliability and maintenance data for equipment</i> (ISO 14224:2016).</p>
+  <p>International Organization for Standardization. (2018a). <i>Condition monitoring and diagnostics of machines: General guidelines</i> (ISO 17359:2018).</p>
+  <p>International Organization for Standardization. (2018b). <i>Risk management: Guidelines</i> (ISO 31000:2018).</p>
+</section>
+
+</main>
+
+<!-- ================= ESPECIALISTA ================= -->
+<footer id="especialista">
+  <img src="img/edgar-caviedes.png" alt="Retrato de Edgar Caviedes">
+  <div>
+    <h2>Edgar Caviedes</h2>
+    <p>Especialización en Gerencia de Mantenimiento y Gestión de Activos</p>
+    <p>Cargo: Ingeniero de Confiabilidad · Experiencia: 16 años en mantenimiento de equipos rotativos</p>
+    <p>Contacto:  edgar.caviedes@usantoto.edu.co · 3176457974</p>
+    <a class="btn" href="mailto:tu-correo@ejemplo.com?subject=Propuesta%20de%20mantenimiento%20predictivo">Solicitar una reunión</a>
+  </div>
+</footer>
+
+<script>
+/* ===== Menú: sección activa ===== */
+const enlaces = document.querySelectorAll("nav a");
+const secciones = document.querySelectorAll("header[id], section[id], footer[id]");
+function marcar(id) {
+  enlaces.forEach(a => a.classList.toggle("activo", a.getAttribute("href") === "#" + id));
+}
+const observador = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) marcar(e.target.id); });
+}, { rootMargin: "-40% 0px -55% 0px" });
+secciones.forEach(s => observador.observe(s));
+window.addEventListener("scroll", () => {
+  if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 2) marcar("especialista");
+});
+
+/* ===== Matriz de criticidad ===== */
+const mat = document.getElementById("matriz");
+for (let f = 5; f >= 1; f--) {
+  for (let i = 1; i <= 5; i++) {
+    const p = f * i, c = document.createElement("div");
+    c.className = "cel " + (p >= 15 ? "c3" : p >= 8 ? "c2" : "c1");
+    if (i === 5 && f === 4) {
+      c.classList.add("eq");
+      c.textContent = "UIA-01E";
+      c.title = "Equipo evaluado: impacto 5, frecuencia 4";
+    }
+    mat.appendChild(c);
+  }
+}
+
+/* ===== FMEA: NPR y filtro ===== */
+const filas = document.querySelectorAll("#fmea tbody tr");
+filas.forEach(fila => {
+  const [s, o, d] = [...fila.querySelectorAll("td.n")].map(td => Number(td.textContent));
+  const npr = s * o * d;
+  fila.querySelector(".npr").textContent = npr;
+  fila.dataset.nivel = npr >= 150 ? "alto" : "medio";
+});
+const botonesF = document.querySelectorAll("#ff button");
+botonesF.forEach(b => b.addEventListener("click", () => {
+  const filtro = b.dataset.filtro;
+  botonesF.forEach(x => x.classList.toggle("on", x === b));
+  filas.forEach(f => f.classList.toggle("oculta", filtro !== "todos" && f.dataset.nivel !== filtro));
+}));
+
+/* ===== Gantt ===== */
+const tareas = [
+  ["Ingeniería de detalle", 1, 4],
+  ["Compra de sensores y equipos", 3, 10],
+  ["Instalación de sensores", 9, 14],
+  ["Integración SCADA y OPC UA", 12, 18],
+  ["Configuración SAP PM", 14, 20],
+  ["Línea base y puesta en marcha", 18, 22],
+  ["Capacitación y cierre", 21, 24]
+];
+let hg = '<div class="cab etiqueta">Actividad / semana</div>';
+for (let i = 1; i <= 24; i++) hg += `<div class="cab">${i}</div>`;
+tareas.forEach(([n, a, b]) => {
+  hg += `<div class="etiqueta">${n}</div><div class="barra" style="grid-column:${a + 1} / ${b + 2}" title="Semanas ${a} a ${b}"></div>`;
+});
+document.getElementById("gantt").innerHTML = hg;
+
+/* ===== Flujo de integración ===== */
+const pasos = [
+  ["Sensores", "Acelerómetros, termopares y transmisores de presión instalados en el motor, la bomba y el turbocompresor."],
+  ["PLC y SCADA", "El PLC recibe las señales (4–20 mA o Modbus). El SCADA muestra alertas, alarmas y balizas al operador."],
+  ["Servidor OPC UA", "Publica las señales en un formato estándar y las guarda en el historiador de datos."],
+  ["Análisis de tendencia", "Compara cada variable con su línea base. Una desviación sostenida de más de 15 % activa una regla de condición."],
+  ["Aviso en SAP PM", "La regla crea automáticamente un aviso de mantenimiento con el equipo, la variable y el valor medido."],
+  ["Orden de trabajo", "El planificador convierte el aviso en una orden con repuestos, personal y fecha de parada programada."],
+  ["Cierre y mejora", "El técnico registra el hallazgo real. Esa información afina los umbrales y reduce las falsas alarmas."]
+];
+const contFlujo = document.getElementById("flujo");
+const detalle = document.getElementById("detalle");
+pasos.forEach(([t, x]) => {
+  const b = document.createElement("button");
+  b.textContent = t;
+  b.addEventListener("click", () => {
+    contFlujo.querySelectorAll("button").forEach(y => y.classList.toggle("on", y === b));
+    detalle.textContent = x;
+  });
+  contFlujo.appendChild(b);
+});
+
+/* ===== KPIs: filtro por grupo ===== */
+const filasK = document.querySelectorAll("#kpis tr");
+const botonesK = document.querySelectorAll(".gk button");
+botonesK.forEach(b => b.addEventListener("click", () => {
+  const g = b.dataset.g;
+  botonesK.forEach(x => x.classList.toggle("on", x === b));
+  filasK.forEach(f => f.classList.toggle("oculta", g !== "todos" && f.dataset.g !== g));
+}));
+
+/* ===== Escenarios, gráfico y calculadora ===== */
+const escenarios = {
+  pes:  { aho: 140000, d: [94.0, 94.3, 94.8, 95.3, 95.7, 96.0] },
+  base: { aho: 210000, d: [94.0, 94.6, 95.4, 96.2, 96.9, 97.4] },
+  opt:  { aho: 280000, d: [94.0, 94.9, 96.0, 97.0, 97.8, 98.4] }
+};
+const contBarras = document.getElementById("barras");
+const inv = document.getElementById("inv");
+const aho = document.getElementById("aho");
+const fmt = n => n.toLocaleString("es-CO");
+
+function pintarBarras(datos) {
+  contBarras.innerHTML = "";
+  datos.forEach((v, i) => {
+    contBarras.innerHTML += `<div style="height:${(v - 92) / 7 * 100}%">${v.toFixed(1)}<small>Mes ${i + 1}</small></div>`;
+  });
+}
+
+function calcular() {
+  const I = Number(inv.value), A = Number(aho.value);
+  document.getElementById("o-inv").textContent = fmt(I);
+  document.getElementById("o-aho").textContent = fmt(A);
+  let html = "";
+  [[6, "6 meses"], [12, "1 año"], [24, "2 años"]].forEach(([m, t]) => {
+    const neto = A * m / 12 - I;
+    const pct = Math.round(neto / I * 100);
+    html += `<div><span>${t}</span><strong class="${pct < 0 ? "neg" : "pos"}">${pct > 0 ? "+" : ""}${pct} %</strong>Neto: USD ${fmt(Math.round(neto))}</div>`;
+  });
+  html += `<div><span>Recuperación</span><strong>${(I / A * 12).toFixed(1)} meses</strong>de la inversión</div>`;
+  document.getElementById("roi").innerHTML = html;
+}
+
+const botonesE = document.querySelectorAll(".esc button");
+botonesE.forEach(b => b.addEventListener("click", () => {
+  const e = escenarios[b.dataset.e];
+  botonesE.forEach(x => x.classList.toggle("on", x === b));
+  aho.value = e.aho;
+  pintarBarras(e.d);
+  calcular();
+}));
+
+inv.addEventListener("input", calcular);
+aho.addEventListener("input", calcular);
+pintarBarras(escenarios.base.d);
+calcular();
+</script>
+</body>
+</html>
